@@ -1,0 +1,94 @@
+name: RedCheck XML compatibility
+description: Report compatibility with a RedCheck XML export
+title: "[Compatibility] "
+labels:
+  - compatibility
+
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use this form to report whether a RedCheck XML export works with the parser.
+
+  - type: input
+    id: redcheck_version
+    attributes:
+      label: RedCheck version
+      description: Specify the RedCheck version if it is known.
+      placeholder: "For example: September 2022"
+    validations:
+      required: false
+
+  - type: input
+    id: parser_version
+    attributes:
+      label: Parser version
+      description: Specify the release or commit that was tested.
+      placeholder: "For example: v0.2.3"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: parser_mode
+    attributes:
+      label: Parser mode
+      options:
+        - Modernization
+        - Service comparison
+        - Updates
+    validations:
+      required: true
+
+  - type: dropdown
+    id: compatibility_result
+    attributes:
+      label: Compatibility result
+      options:
+        - Works correctly
+        - Works partially
+        - Does not work
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      description: Describe what worked or failed.
+      placeholder: Describe the observed behavior.
+    validations:
+      required: true
+
+  - type: textarea
+    id: error_message
+    attributes:
+      label: Error message
+      description: Paste the complete error message, if one was produced.
+      placeholder: Paste the error message here.
+    validations:
+      required: false
+
+  - type: textarea
+    id: xml_fragment
+    attributes:
+      label: Relevant XML fragment
+      description: Optionally include the smallest XML fragment that demonstrates the format difference.
+      render: xml
+    validations:
+      required: false
+
+  - type: input
+    id: operating_system
+    attributes:
+      label: Operating system
+      placeholder: "For example: macOS 26 or Ubuntu 24.04"
+    validations:
+      required: false
+
+  - type: input
+    id: python_version
+    attributes:
+      label: Python version
+      placeholder: "For example: Python 3.14"
+    validations:
+      required: false
