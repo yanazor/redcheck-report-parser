@@ -1,0 +1,18 @@
+[project]
+name = "redcheck-report-parser"
+version = "0.2.3"
+description = "Legacy RedCheck 2022 XML report converter with an expected compatibility update"
+requires-python = ">=3.10"
+dependencies = [
+    "pandas>=2.0,<3.0",
+    "openpyxl>=3.1,<4.0",
+]
+
+[project.optional-dependencies]
+gui = ["PyQt5>=5.15,<6.0"]
+dev = ["pytest>=8,<10"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+python_files = ["test_*.py"]

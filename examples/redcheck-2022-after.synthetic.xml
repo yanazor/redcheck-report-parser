@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Synthetic fixture. This is not a genuine RedCheck export. -->
+<report>
+  <catalogs>
+    <targets>
+      <target inner_id="target-1">
+        <address>192.0.2.10</address>
+        <description>Synthetic server</description>
+        <cpe>cpe:/o:example:os:1</cpe>
+      </target>
+    </targets>
+    <definitions>
+      <definition inner_id="def-2" remediation="Install vendor update" altx_id="ALT-002" severity="Medium">
+        <title>Synthetic vulnerability two</title>
+        <description>Second example vulnerability.</description>
+        <reference source="CVE" ref_id="CVE-2022-0002" ref_url="https://example.invalid/cve/2"/>
+      </definition>
+    </definitions>
+  </catalogs>
+  <body>
+    <job_report>
+      <target_report>
+        <target>target-1</target>
+        <result id="result-after-1" start="2022-01-02T10:00:00" stop="2022-01-02T10:10:00" cred="true">
+          <vulnerability inner_id="def-2">
+            <detalization><item>synthetic-item-2</item></detalization>
+            <products><product>Example Server</product></products>
+          </vulnerability>
+        </result>
+      </target_report>
+    </job_report>
+  </body>
+</report>

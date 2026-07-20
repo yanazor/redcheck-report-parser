@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Synthetic fixture. This is not a genuine RedCheck export. -->
+<report>
+  <catalogs>
+    <targets>
+      <target inner_id="target-1">
+        <address>192.0.2.10</address>
+        <description>Synthetic server</description>
+        <cpe>cpe:/o:example:os:1</cpe>
+      </target>
+      <target inner_id="target-2">
+        <address>192.0.2.20</address>
+        <description>Synthetic workstation</description>
+        <cpe>cpe:/o:example:os:1</cpe>
+      </target>
+    </targets>
+    <definitions>
+      <definition inner_id="def-1" remediation="&gt;KB5000001" altx_id="ALT-001" severity="High">
+        <title>Synthetic vulnerability one</title>
+        <description>Example vulnerability used only for tests.</description>
+        <reference source="FSTEC" ref_id="BDU:2022-00001" ref_url="https://example.invalid/bdu/1"/>
+        <reference source="CVE" ref_id="CVE-2022-0001" ref_url="https://example.invalid/cve/1"/>
+      </definition>
+      <definition inner_id="def-2" remediation="Install vendor update" altx_id="ALT-002" severity="Medium">
+        <title>Synthetic vulnerability two</title>
+        <description>Second example vulnerability.</description>
+        <reference source="CVE" ref_id="CVE-2022-0002" ref_url="https://example.invalid/cve/2"/>
+      </definition>
+      <definition inner_id="patch-1" remediation="Install patch" altx_id="PATCH-001" severity="High">
+        <title>Synthetic update</title>
+        <description>Example patch definition.</description>
+        <reference source="MS" ref_id="KB5000001" ref_url="https://example.invalid/kb/1"/>
+      </definition>
+    </definitions>
+  </catalogs>
+  <body>
+    <job_report>
+      <target_report>
+        <target>target-1</target>
+        <result id="result-1" start="2022-01-01T10:00:00" stop="2022-01-01T10:10:00" cred="true">
+          <vulnerability inner_id="def-1">
+            <detalization><item>synthetic-item-1</item></detalization>
+            <products><product>Example Server</product></products>
+          </vulnerability>
+          <vulnerability inner_id="def-2">
+            <detalization><item>synthetic-item-2</item></detalization>
+            <products><product>Example Server</product></products>
+          </vulnerability>
+          <patch inner_id="patch-1"/>
+        </result>
+      </target_report>
+      <target_report>
+        <target>target-2</target>
+        <result id="result-2" start="2022-01-01T10:00:00" stop="2022-01-01T10:10:00" cred="true">
+          <vulnerability inner_id="def-1">
+            <detalization><item>synthetic-item-3</item></detalization>
+            <products><product>Example Workstation</product></products>
+          </vulnerability>
+          <patch inner_id="patch-1"/>
+        </result>
+      </target_report>
+    </job_report>
+  </body>
+</report>
