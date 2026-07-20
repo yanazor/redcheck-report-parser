@@ -1,5 +1,8 @@
 # RedCheck Report Parser
 
+[![Tests](https://github.com/yanazor/redcheck-report-parser/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/yanazor/redcheck-report-parser/actions/workflows/tests.yml)
+
+
 Неофициальная утилита для преобразования XML-отчётов RedCheck в Excel.
 
 Проект был разработан и использовался с форматом отчётов RedCheck, актуальным на **сентябрь 2022 года**. RedCheck по-прежнему поддерживает экспорт результатов в XML, однако совместимость парсера с текущей структурой XML пока не проверена.
