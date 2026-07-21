@@ -1,0 +1,3 @@
+[bandit]
+# Test fixtures intentionally contain malformed and hostile input.
+exclude = tests,.venv,venv

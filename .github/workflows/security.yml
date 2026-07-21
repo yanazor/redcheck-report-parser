@@ -1,0 +1,135 @@
+name: Python security checks
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+  schedule:
+    - cron: "17 4 * * 1"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: security-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  security:
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+      security-events: write
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-dev.txt
+            requirements-gui.txt
+            requirements-security.txt
+
+      - name: Install security tools
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements-security.txt
+
+      - name: Audit Python dependencies
+        shell: bash
+        run: |
+          mkdir -p reports
+          audit_arguments=(-r requirements-dev.txt)
+
+          if [[ -f requirements-gui.txt ]]; then
+            audit_arguments+=(-r requirements-gui.txt)
+          fi
+
+          set +e
+          python -m pip_audit \
+            "${audit_arguments[@]}" \
+            --format json \
+            --output reports/pip-audit.json
+          audit_exit_code=$?
+          set -e
+
+          echo "PIP_AUDIT_EXIT_CODE=$audit_exit_code" >> "$GITHUB_ENV"
+
+      - name: Analyze Python source with Bandit
+        shell: bash
+        run: |
+          mkdir -p reports
+
+          set +e
+          python -m bandit \
+            -r . \
+            --exclude tests,.venv,venv \
+            -ll \
+            -ii \
+            --format sarif \
+            --output reports/bandit.sarif
+          bandit_exit_code=$?
+          set -e
+
+          echo "BANDIT_EXIT_CODE=$bandit_exit_code" >> "$GITHUB_ENV"
+
+      - name: Publish readable security summary
+        if: always()
+        run: |
+          python .github/scripts/security_summary.py \
+            reports/pip-audit.json \
+            reports/bandit.sarif
+
+      - name: Retain raw security reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: python-security-reports
+          path: reports/
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Upload Bandit findings to Code Scanning
+        if: >-
+          ${{
+            always() &&
+            github.event_name != 'pull_request' &&
+            hashFiles('reports/bandit.sarif') != ''
+          }}
+        uses: github/codeql-action/upload-sarif@v4
+        with:
+          sarif_file: reports/bandit.sarif
+          category: bandit-python
+
+      - name: Enforce security policy
+        if: always()
+        shell: bash
+        run: |
+          audit_exit_code="${PIP_AUDIT_EXIT_CODE:-2}"
+          bandit_exit_code="${BANDIT_EXIT_CODE:-2}"
+
+          echo "pip-audit exit code: $audit_exit_code"
+          echo "Bandit exit code: $bandit_exit_code"
+
+          if [[ "$audit_exit_code" -ne 0 ]]; then
+            echo "::error::pip-audit reported vulnerabilities or failed."
+          fi
+
+          if [[ "$bandit_exit_code" -ne 0 ]]; then
+            echo "::error::Bandit reported findings or failed."
+          fi
+
+          if [[ "$audit_exit_code" -ne 0 || "$bandit_exit_code" -ne 0 ]]; then
+            exit 1
+          fi

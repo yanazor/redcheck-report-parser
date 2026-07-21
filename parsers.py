@@ -7,6 +7,7 @@ import xml.etree.ElementTree as ET
 from collections import defaultdict
 from pathlib import Path
 
+from defusedxml.ElementTree import parse as safe_xml_parse
 import pandas as pd
 
 import sup_funcs
@@ -65,7 +66,7 @@ def xml2csv(file: str | Path, filename: str | Path) -> Path:
     xml_path = Path(file).expanduser().resolve()
     output_path = Path(filename).expanduser().resolve()
 
-    tree = ET.parse(xml_path)
+    tree = safe_xml_parse(xml_path)
     root = tree.getroot()
     _strip_namespaces(root)
 
@@ -355,7 +356,7 @@ def updates(
     *,
     output_path: str | Path = "report-updates.xlsx",
 ) -> Path:
-    tree = ET.parse(Path(xml_path).expanduser().resolve())
+    tree = safe_xml_parse(Path(xml_path).expanduser().resolve())
     root = tree.getroot()
     _strip_namespaces(root)
 
